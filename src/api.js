@@ -37,5 +37,10 @@ export const uploadVideo = async (file) => {
   return request('/api/videos', { method: 'POST', body: form });
 };
 
+// DELETE /api/videos/:filename -> { deleted }
+export const deleteVideo = async (filename) => {
+  return request(`/api/videos/${encodeURIComponent(filename)}`, { method: 'DELETE' });
+};
+
 // result is a path like "/results/a.mp4.csv"
 export const resultUrl = (result) => `${BASE}${result}`;

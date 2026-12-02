@@ -1,13 +1,28 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getVideos } from '../api';
+import { getVideos, deleteVideo } from '../api';
 import VideoCard from '../components/VideoCard';
 import UploadButton from '../components/UploadButton';
 
 export default function VideoList() {
   const [videos, setVideos] = useState([]);
+  const [deletingName, setDeletingName] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  async function handleDelete(filename) {
+    if (!window.confirm(`Delete "${filename}" and its results? This can't be undone.`)) return;
+    setDeletingName(filename);
+    try {
+      await deleteVideo(filename);
+      setVideos(prev => prev.filter(v => v !== filename));
+      setError(null);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setDeletingName(null);
+    }
+  }
+  
   const loadVideos = useCallback(() => {
   return getVideos()
     .then(data => {
@@ -18,8 +33,6 @@ export default function VideoList() {
     .catch(e => setError(e.message))
     .finally(() => setLoading(false));
   }, []);
-
-useEffect(() => { loadVideos(); }, [loadVideos]);
 
   useEffect(() => { loadVideos(); }, [loadVideos]);
 
@@ -36,7 +49,9 @@ useEffect(() => { loadVideos(); }, [loadVideos]);
 
       <ul className="video-grid">
         {videos.map(v => (
-          <li key={v}><VideoCard filename={v} /></li>
+          <li key={v}>
+            <VideoCard filename={v} onDelete={handleDelete} deleting={deletingName === v} />
+          </li>
         ))}
       </ul>
     </main>
